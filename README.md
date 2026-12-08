@@ -99,3 +99,15 @@ Todo push e pull request para a `main` roda o workflow `ci.yml`, com lint (ruff)
 | Onde roda | Nos servidores do GitHub, sem infraestrutura própria | Num servidor mantido pela própria equipe |
 | Quem mantém | O GitHub | A equipe, com atualizações e segurança |
 | Legibilidade | YAML curto e direto | Jenkinsfile (Groovy) ou configuração pela interface |
+
+## Como rodar com Docker
+
+```bash
+docker build -t taskflow .
+docker run -d --name api -p 8000:8000 taskflow
+curl localhost:8000/tasks
+```
+
+A API responde em `http://localhost:8000` e a documentação em `/docs`. O container roda com usuário sem privilégios (`appuser`) e a imagem usa build multi-stage sobre `python:3.12-slim`.
+
+Para parar e remover: `docker rm -f api`.
