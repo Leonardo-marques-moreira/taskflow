@@ -111,3 +111,22 @@ curl localhost:8000/tasks
 A API responde em `http://localhost:8000` e a documentação em `/docs`. O container roda com usuário sem privilégios (`appuser`) e a imagem usa build multi-stage sobre `python:3.12-slim`.
 
 Para parar e remover: `docker rm -f api`.
+
+## Kubernetes
+
+Os manifestos ficam em `k8s/`: um Deployment com 3 réplicas, atualização gradual (RollingUpdate com `maxUnavailable: 0`), readinessProbe em `/tasks` e limites de recursos, e um Service do tipo NodePort. A imagem vem do ghcr.io (`ghcr.io/leonardo-marques-moreira/taskflow:v0.4`).
+
+```bash
+kubectl apply -f k8s/
+kubectl get pods
+```
+
+### 3 Pods rodando
+
+![3 Pods Running](docs/img/k8s-pods.png)
+
+### Rollback de uma versão quebrada
+
+![ErrImagePull e rollout undo](docs/img/k8s-rollback.png)
+
+Troquei a imagem para a tag `v9.9`, que não existe, e o Pod novo ficou em `ErrImagePull`. A API não saiu do ar porque o `maxUnavailable: 0` e a readinessProbe mantiveram os 3 Pods antigos atendendo; o `kubectl rollout undo` voltou o Deployment à revisão anterior.
